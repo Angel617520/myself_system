@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.myself_system.mapper.TaskMapper">
+    <resultMap id="taskItemMap" type="com.example.myself_system.entity.TaskItem">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="title" property="title" />
+        <result column="describtion" property="describtion"/>
+        <result column="state" property="state" />
+        <result column="priority" property="priority" />
+        <result column="deadline" property="deadline" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+<insert id="insert" parameterType="com.example.myself_system.entity.TaskItem" >
+    insert into task_item(user_id,title,describtion,state,priority,deadline,create_time,update_time)
+    values(#{userId},#{title},#{describtion},#{state},#{priority},#{deadline},#{createTime},#{updateTime})
+</insert>
+
+<update id="update" parameterType="com.example.myself_system.entity.TaskItem">
+    update task_item set title=#{title},describtion=#{describtion},state=#{state},priority=#{priority},deadline=#{deadline},update_time=#{updateTime}
+    where id=#{id}
+    and  user_id= #{userId}
+</update>
+<delete id="deleteById" parameterType="java.lang.Long">
+    delete from task_item where id=#{id}
+    and  user_id= #{userId}
+</delete>
+
+    <select id="findById" parameterType="java.lang.Long" resultMap="taskItemMap">
+        select* from task_item where id=#{id}
+        and user_id=#{userId}
+    </select>
+
+    <select id="count" resultType="java.lang.Long">
+        select count(*)
+        from task_item
+        <where>
+            user_id=#{userId}
+            <if test="keyword != null and keyword != ''">
+                and (title like concat('%', #{keyword}, '%')
+                or describtion like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="state != null">
+                and state = #{state}
+            </if>
+            <if test="priority !=null">
+                and priority = #{priority}
+            </if>
+        </where>
+    </select>
+
+    <select id="page" resultMap="taskItemMap">
+        select id,user_id, title, describtion, state, priority, deadline, create_time, update_time
+        from task_item
+        <where>
+            user_id= #{userId}
+            <if test="keyword != null and keyword != ''">
+                and (title like concat('%', #{keyword}, '%')
+                or describtion like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="state != null">
+                and state = #{state}
+            </if>
+            <if test="priority !=null">
+                and priority = #{priority}
+            </if>
+        </where>
+        order by id desc
+        limit #{offset}, #{pageSize}
+    </select>
+
+</mapper>
